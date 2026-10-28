@@ -23,6 +23,7 @@ basic_scheme = HTTPBasic(auto_error=False)
 def require_health_auth(credentials: HTTPBasicCredentials | None = Depends(basic_scheme)) -> None:
     settings = get_settings()
     if not settings.health_username or not settings.health_password:
+        logger.warning("Health check rejected: HEALTH_USERNAME/HEALTH_PASSWORD not configured")
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Health check not configured")
     # Compare both fields every time (bytes, constant-time) so timing doesn't leak which was wrong.
     username_ok = credentials is not None and secrets.compare_digest(
@@ -32,6 +33,7 @@ def require_health_auth(credentials: HTTPBasicCredentials | None = Depends(basic
         credentials.password.encode(), settings.health_password.encode()
     )
     if not (username_ok and password_ok):
+        logger.warning("Health check rejected: invalid or missing credentials")
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,
             "Invalid credentials",
@@ -49,4 +51,5 @@ def health(db: Session = Depends(get_db)):
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={"status": "error", "database": "unavailable"},
         )
+    logger.info("Health check passed: database ok")
     return {"status": "ok", "database": "ok"}

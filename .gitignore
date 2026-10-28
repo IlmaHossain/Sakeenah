@@ -1,4 +1,5 @@
 .env
+.env.example
 secret/
 secrets/
 .venv/
