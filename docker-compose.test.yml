@@ -1,0 +1,11 @@
+# Throwaway Postgres for the pytest suite (so tests never touch your real/Supabase DB).
+#   docker compose -f docker-compose.test.yml up -d
+services:
+  test-db:
+    image: postgres:16
+    container_name: sakeenah-test-db
+    environment:
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: sakeenah_test
+    ports:
+      - "5433:5432"

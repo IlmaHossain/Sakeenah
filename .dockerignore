@@ -1,0 +1,10 @@
+.env
+secret/
+secrets/
+.venv/
+.idea/
+.cache/
+.pytest_cache/
+__pycache__/
+tests/
+.env.test
