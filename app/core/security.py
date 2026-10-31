@@ -50,7 +50,7 @@ def verify_firebase_token(id_token: str) -> dict:
         return firebase_auth.verify_id_token(id_token)
     except (ValueError, firebase_auth.InvalidIdTokenError,
             firebase_auth.ExpiredIdTokenError, firebase_auth.RevokedIdTokenError) as exc:
-        logger.warning("Firebase token rejected: %s", type(exc).__name__)
+        logger.warning("Firebase token rejected: %s: %s", type(exc).__name__, exc)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid Firebase ID token")
     except firebase_auth.CertificateFetchError as exc:
         logger.error("Could not fetch Firebase certificates: %s", exc)
