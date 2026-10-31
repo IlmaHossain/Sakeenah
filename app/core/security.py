@@ -40,6 +40,11 @@ def init_firebase() -> None:
     if key_path and Path(key_path).exists():
         cred = credentials.Certificate(key_path)  # local dev: downloaded service-account key
     else:
+        logger.warning(
+            "Firebase service-account key not found (path=%r, project_id=%r); "
+            "falling back to Application Default Credentials",
+            key_path, settings.firebase_project_id,
+        )
         cred = credentials.ApplicationDefault()  # Cloud Run etc.: the runtime's service account
     firebase_admin.initialize_app(cred, options)
 
